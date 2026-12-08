@@ -1,0 +1,124 @@
+---
+title: "Workshop 3 - Exercise 1: Plot Deconstruction"
+format: html
+editor: visual
+---
+
+## The original figure
+
+```         
+![Original figure: Fig 3 from Samoilys et al. (2018), *Patterns in reef fish assemblages: Insights from the Chagos Archipelago*, PLOS ONE 13(1): e0191448 (CC BY 4.0). Total fish (a) density and (b) biomass by atoll, based on 12 reef-associated families surveyed at 13 sites. Error bars are standard errors.](images/original_fig3.png)
+```
+
+## Critique
+
+**The message.**
+
+The authors compare total fish density and biomass across five atolls of the Chagos Archipelago. Great Chagos Bank has the highest density, Peros Banhos has the highest biomass despite a lower density, and Salomon ahs the lowest density. The rankings for density and biomass therefore differ.
+
+**The flaws.**
+
+1.  **Bars and error bars hide the data.** Each bar is an average of only a few sites (13 sites across 5 atolls), but no individual site is shown, so the reader cannot tell whether one outlier site drives a bar.
+2.  **Sample size is missing and the error bars are unreliable.** The number of sites per atoll is not shown. With so few sites the standard error bars are very wide (for example Blenheim Reef biomass spans about 1,200 to 3,900 kg per hectare), so differences between atolls look more certain than they are.
+
+<!-- -->
+
+3.  **Uninformative colour and layout.** Every bar is the same dark grey, so atolls are identified only by labels rotated 45 degrees, which are hard to read.
+4.  **Two separate panels with different y-axes** (0 to 10,000 and 0 to 4,000) inside heavy boxes, so density and biomass cannot be compared directly.
+
+## Data Source
+
+The data comes from the Supporting Information of the same paper: S3 Table (\`pone.0191448.s003.xls\`, mean fish density per hectare for each taxon at each survey site) and S4 Table (\`pone.0191448.s004.xls\`, mean fish biomass in kg per hectare, same layout). The paper is open access under a CC BY 4.0 licence.
+
+## Wrangling
+
+Each table has one row per site and, for each taxon, a column of means followed by a "± s.d." column. The code below keeps only the mean columns, adds them up to give total density (or biomass) per site, and assigns each site to its atoll. The site names in the file are cut off and one is misspelled ("Perhos"), so the atoll is matched from the start of each name.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+library(tidyverse)
+library(readxl)
+# Atolls in the same order as the original figure
+atoll_order <- c("Blenheim Reef", "Diego Garcia", "Great Chagos Bank",
+                 "Peros Banhos", "Salomon")
+
+# site_totals(): read one supplementary table and return the total per site
+site_totals <- function(file, measure) {
+  raw <- read_excel(file, col_names = FALSE, .name_repair = "unique_quiet")
+  header <- as.character(unlist(raw[1, ]))             # first row holds the taxon names
+  mean_cols <- seq(2, ncol(raw) - 1, by = 2)           # means sit in every second column
+  stopifnot(all(str_detect(header[mean_cols + 1], fixed("±"))))   # the next column is always "± s.d."
+
+  tibble(site = raw[[1]][-1]) |>                       # drop the header row
+    mutate(
+      value = rowSums(sapply(raw[-1, mean_cols], as.numeric), na.rm = TRUE),   # total over all taxa
+      atoll = case_when(                                # match each site to its atoll
+        str_detect(site, "^Blenheim")            ~ "Blenheim Reef",
+        str_detect(site, "^Diego")               ~ "Diego Garcia",
+        str_detect(site, "^Eagle|^Egmont|^Three") ~ "Great Chagos Bank",
+        str_detect(site, "^Per(h)?os")           ~ "Peros Banhos",
+        str_detect(site, "^Salomon")             ~ "Salomon"),
+      atoll = factor(atoll, levels = atoll_order),
+      measure = measure) |>
+    filter(!is.na(atoll))                               # drops the "mean" row and any summary rows
+}
+
+density <- site_totals(here::here("data/workshop 3/pone.0191448.s003.xls"),
+                       "Fish density (individuals per hectare)")
+biomass <- site_totals(here::here("data/workshop 3/pone.0191448.s004.xls"),
+                       "Fish biomass (kg per hectare)")
+
+site_data <- bind_rows(density, biomass)
+site_data <- site_data |>
+  mutate(measure = factor(measure, levels = c("Fish density (individuals per hectare)",
+                                              "Fish biomass (kg per hectare)")))
+
+# Mean and standard error for each atoll (standard error needs at least 2 sites)
+atoll_summary <- site_data |>
+  group_by(measure, atoll) |>
+  summarise(n_sites = n(),
+            mean_value = mean(value),
+            se = sd(value) / sqrt(n_sites),
+            .groups = "drop")
+
+# Axis labels that show how many sites each atoll has
+n_labels <- site_data |>
+  distinct(atoll, site) |>
+  count(atoll) |>
+  mutate(label = paste0(str_wrap(atoll, 8), "\n(", n, ifelse(n == 1, " site", " sites"), ")"))
+x_labels <- set_names(n_labels$label, n_labels$atoll)
+```
+
+```{r}
+#| label: check-table
+knitr::kable(atoll_summary, digits = 0,
+             caption = "Number of sites, mean and standard error of total density and biomass for each atoll (rebuilt from the supplementary tables).")
+```
+
+## Rebuilt figure
+
+```{r}
+#| label: new-figure
+#| fig-width: 9
+#| fig-height: 5
+#| fig-cap: "Total reef fish density (individuals per hectare) and biomass (kg per hectare) at 13 survey sites across five atolls of the Chagos Archipelago. Coloured points are individual sites; black diamonds are atoll means, with error bars showing one standard error of the sites (omitted for Blenheim Reef, which has a single site). The number of sites is shown under each atoll name. Data: Samoilys et al. (2018), S3 and S4 Tables."
+ggplot(site_data, aes(x = atoll, y = value, colour = atoll)) +
+  geom_jitter(width = 0.12, size = 3, alpha = 0.85) +    # every site is shown
+  geom_errorbar(data = atoll_summary,
+                aes(x = atoll, ymin = mean_value - se, ymax = mean_value + se),
+                inherit.aes = FALSE, width = 0.2, colour = "grey20", na.rm = TRUE) +
+  geom_point(data = atoll_summary, aes(x = atoll, y = mean_value),
+             inherit.aes = FALSE, shape = 18, size = 5, colour = "grey20") +   # atoll mean
+  facet_wrap(~ measure, scales = "free_y") +                          # one panel per measure, own y-axis
+  scale_colour_viridis_d(guide = "none") +                            # colour-blind friendly palette
+  scale_x_discrete(labels = x_labels) +
+  expand_limits(y = 0) +
+  labs(title = "Reef fish density and biomass across the Chagos atolls",
+       x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(strip.text = element_text(face = "bold"),
+        axis.text.x = element_text(size = 9))
+```
+
