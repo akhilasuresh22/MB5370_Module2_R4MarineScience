@@ -1,0 +1,29 @@
+---
+title: "Workshop 2: Estuary Data Rescue Mission"
+format: html
+editor: visual
+---
+
+```{r}
+source(here::here("code/Workshop2_Estuary.R"))
+```
+##Data and aims: This exercise rescues four inherited datasets from the Ross River Estuary: daily fish catch counts from a handwritten field log, site metadata with coordinates and estuary zones, 15-minute water quality readings from a sonde sensor, and a species dictionary linking common names to scientific names. The aim was to clean and join them into one reproducible master dataset, then ask how the abundance of four oredatory fish taxa changes along the salinity gradient from the upstream zone to marine zone.
+
+
+##Summary table:
+
+```{r}
+#| label: summary-table
+knitr::kable(summary_table, caption = "Mean, standard deviation (SD) and standard error (SE) of fish catch (count per site-day) and daily mean salinity (ppt) for each species in each estuary zone. Zones run from upstream to marine.")
+```
+
+## Abundance along the salinity gradient:
+```{r}
+#| label: estuary-plot
+#| fig-width: 8
+#| fig-height: 6
+#| fig-cap: "Fish abundance (count per site-day) against daily mean salinity (ppt) for four species in the Ross River Estuary. Each point is one site on one day, coloured by estuary zone from upstream to marine. The grey line is a linear trend for each species."
+estuary_plot
+```
+
+##Interpretation: Barramundi were most abundant in the upstream zone, with a mean of 4.8 fish per site-day, and fell to about 1.6 in the downstream and marine zones. While flathead showed the opposite pattern, averaging 5.67 in the marine zone compared with about 2 elsewhere. Bream and mangrove jack varies little between zones. Because salinity changes with distance upstream, salinity and zone cannot be separated.
