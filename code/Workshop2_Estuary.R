@@ -118,3 +118,20 @@ catch_scientific <- catch |>
 catch_scientific <- catch_scientific |>
   group_by(site, date, scientific_name) |>
   summarise(count = sum(count, na.rm = TRUE), .groups = "drop")
+
+# ================= PHASE 3: THE ZERO-CATCH FRAMEWORK =================
+# Every species at every site on every sampling day: missing combinations appear as NA
+catch_complete <- catch_scientific |>
+  complete(site, date, scientific_name) |>             # every site x day x species combination
+  mutate(count = coalesce(count, 0))               # coalesce(): replace each NA with 0 (no fish caught)
+
+# ---- The grand join: catch + site metadata + daily water quality ----
+master <- catch_complete |>
+  left_join(metadata, by = join_by(site)) |>
+  left_join(sonde_daily, by = join_by(site, date))
+
+# Checks before moving on
+anti_join(catch_complete, metadata, by = join_by(site)) |> distinct(site)   # sites without metadata (0 rows)
+cat("Rows in master dataset:", nrow(master), "\n")
+cat("Rows with missing salinity:", sum(is.na(master$salinity)), "\n")
+glimpse(master)
