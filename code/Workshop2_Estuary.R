@@ -90,3 +90,31 @@ species_dictionary <- read_csv(here::here("data/workshop2/species_dictionary.csv
   mutate(common_name = tidy_text(common_name),       # same species format as the catch log
          scientific_name = str_squish(scientific_name)) |>
   distinct(common_name, scientific_name)
+
+# ================= PHASE 2: RELATIONAL ARCHITECTURE =================
+
+# ---- 2a. Daily summary of the water quality (the sensor logs every 15 minutes) ----
+sonde_daily <- sonde |>
+  mutate(date = as_date(floor_date(datetime, unit = "day"))) |>   # the day each reading belongs to
+  group_by(site, date) |>
+  summarise(
+    temperature = mean(temperature, na.rm = TRUE),                 # daily mean temperature
+    salinity    = mean(salinity, na.rm = TRUE),                    # daily mean salinity
+    .groups = "drop"
+  ) |>
+  mutate(across(c(temperature, salinity), \(x) if_else(is.nan(x), NA_real_, x)))  # all-missing days become NA
+
+# ---- 2b. Taxonomic translation: common names to scientific names ----
+# Diagnostic: which catch species are NOT in the dictionary? (this should print 0 rows)
+catch |>
+  anti_join(species_dictionary, by = join_by(species == common_name)) |>
+  distinct(species)
+
+catch_scientific <- catch |>
+  left_join(species_dictionary, by = join_by(species == common_name)) |>   # add the scientific name
+  select(date, site, scientific_name, count)                              # drop the common name
+
+# One row per site, day and species (adds up any repeated records)
+catch_scientific <- catch_scientific |>
+  group_by(site, date, scientific_name) |>
+  summarise(count = sum(count, na.rm = TRUE), .groups = "drop")
