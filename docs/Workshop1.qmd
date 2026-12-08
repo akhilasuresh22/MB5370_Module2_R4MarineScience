@@ -4,23 +4,47 @@ format: html
 editor: visual
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
 ```{r}
-1 + 1
+source(here::here("code/Workshop1.R"))
 ```
 
-You can add options to executable code like this
-
 ```{r}
-#| echo: false
-2 * 2
+#| label: summary-table
+# Mean body mass for each species and island, shown as a table
+penguins |>
+  group_by(species, island) |>
+  summarise(mean_mass_g = mean(body_mass_g, na.rm = TRUE), .groups = "drop") |>
+  knitr::kable(digits = 0, caption = "Mean body mass (g) by species and island")
 ```
+```{r}
+#| label: boxplot
+#| warning: false
+# Distribution of body mass for each species, coloured by island
+ggplot(penguins, aes(x = species, y = body_mass_g, fill = island)) +
+  geom_boxplot() +
+  labs(title = "Body mass by species and island",
+       x = "Species", y = "Body mass (g)", fill = "Island") +
+  theme_minimal()
+```
+```{r}
+#| label: se-plot
+# Standard error = standard deviation divided by the square root of the sample size
+penguin_se <- penguins |>
+  group_by(species, island) |>
+  summarise(mean_mass = mean(body_mass_g, na.rm = TRUE),
+            sd_mass = sd(body_mass_g, na.rm = TRUE),
+            n = n(), .groups = "drop") |>
+  mutate(se_mass = sd_mass / sqrt(n))
 
-The `echo: false` option disables the printing of code (only output is displayed).
+knitr::kable(penguin_se, digits = 1)   # table that sits next to the plot
+
+ggplot(penguin_se, aes(x = species, y = mean_mass, colour = island)) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = mean_mass - se_mass, ymax = mean_mass + se_mass),
+                width = 0.2) +
+  labs(title = "Mean body mass by species and island",
+       subtitle = "Error bars represent standard error",
+       x = "Species", y = "Mean body mass (g)") +
+  theme_minimal()
+```
+## Ecological Interpretation: Gentoo penguins are much heavier than Adelie and Chinstrap penguins. The mean body mass of Gentoo penguins is around 5000 g, while Adelie and Chinstrap penguins have mean body masses around 4000 g and 3500 g, respectively. Adelie body mass is almost identical on all three islands, Chinstrap appear only on Dream and Gentoo on only Biscoe. The standard error bars shrink when we chnage from SD to SE,and it indicates that there is some variability in body mass within each species, and the differences between species are clear.
