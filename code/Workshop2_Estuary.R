@@ -152,3 +152,31 @@ summary_table <- master |>
   ) |>
   mutate(across(where(is.numeric), \(x) round(x, 2)))     # round for easy reading
 print(summary_table, n = Inf)
+
+# ================= PHASE 5: VISUAL COMMUNICATION =================
+# Italic facet labels: wrap each scientific name in italic('...') and use label_parsed
+plot_data <- master |>
+  mutate(species_label = paste0("italic('", scientific_name, "')"))
+
+estuary_plot <- ggplot(plot_data, aes(x = salinity, y = count, colour = zone)) +
+  geom_point(size = 2, alpha = 0.8) +                                         # one point per site-day
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "grey30", linewidth = 0.6) +                           # simple trend line
+  facet_wrap(~ species_label, labeller = label_parsed) +                      # one panel per species, italic names
+  scale_colour_viridis_d(name = "Estuary zone\n(upstream to downstream)") +   # colour-blind friendly colours
+  labs(
+    title = "Fish abundance along the Ross River Estuary salinity gradient",
+    x = "Daily mean salinity (ppt)",
+    y = "Fish caught (count per site-day)"
+  ) +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 11))
+estuary_plot
+
+# ---- Save the outputs ----
+if (!dir.exists(here::here("output/figures"))) dir.create(here::here("output/figures"))
+if (!dir.exists(here::here("output/tables"))) dir.create(here::here("output/tables"))
+write_csv(master, here::here("output/tables/estuary_master_dataset.csv"))
+write_csv(summary_table, here::here("output/tables/estuary_summary_table.csv"))
+ggsave(here::here("output/figures/estuary_abundance_salinity.png"), plot = estuary_plot,
+       width = 200, height = 150, units = "mm", dpi = 300)
