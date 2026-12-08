@@ -135,3 +135,20 @@ anti_join(catch_complete, metadata, by = join_by(site)) |> distinct(site)   # si
 cat("Rows in master dataset:", nrow(master), "\n")
 cat("Rows with missing salinity:", sum(is.na(master$salinity)), "\n")
 glimpse(master)
+
+# ================= PHASE 4: STATISTICAL EXTRACTION =================
+# Mean, standard deviation and standard error of fish catch and salinity
+summary_table <- master |>
+  group_by(scientific_name, zone) |>
+  summarise(
+    n_samples     = n(),
+    mean_count    = mean(count, na.rm = TRUE),
+    sd_count      = sd(count, na.rm = TRUE),
+    se_count      = sd(count, na.rm = TRUE) / sqrt(sum(!is.na(count))),
+    mean_salinity = mean(salinity, na.rm = TRUE),
+    sd_salinity   = sd(salinity, na.rm = TRUE),
+    se_salinity   = sd(salinity, na.rm = TRUE) / sqrt(sum(!is.na(salinity))),
+    .groups = "drop"
+  ) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))     # round for easy reading
+print(summary_table, n = Inf)
