@@ -6,9 +6,8 @@ editor: visual
 
 ## The original figure
 
-```         
 ![Original figure: Fig 3 from Samoilys et al. (2018), *Patterns in reef fish assemblages: Insights from the Chagos Archipelago*, PLOS ONE 13(1): e0191448 (CC BY 4.0). Total fish (a) density and (b) biomass by atoll, based on 12 reef-associated families surveyed at 13 sites. Error bars are standard errors.](images/original_fig3.png)
-```
+
 
 ## Critique
 
