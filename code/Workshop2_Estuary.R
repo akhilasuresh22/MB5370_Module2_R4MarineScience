@@ -54,3 +54,39 @@ catch |>                                           # quick checks
   summarise(rows = n(), bad_dates = sum(is.na(date)), blank_counts = sum(is.na(count)))
 distinct(catch, site)                              # should list each site once
 distinct(catch, species)                           # should list each species once
+
+# ---- 1d. Metadata (site locations and zones) ----
+# The metadata site column is called site_name, so it is renamed to site (zone already matches)
+metadata <- read_csv(here::here("data/workshop2/estuary_metadata.csv")) |>
+  rename(site = "site_name") |>                    # the metadata calls the site column site_name
+  mutate(site = tidy_text(site),                   # same site format as the catch log
+         zone = str_squish(zone))                  # remove stray spaces from zone names
+# Put the zones in order from upstream to downstream
+print(distinct(metadata, zone))
+zone_order <- c("Upstream", "Middle", "Downstream", "Marine")
+stopifnot(setequal(zone_order, unique(metadata$zone)))    # stops with an error if the names do not match
+metadata <- metadata |>
+  mutate(zone = factor(zone, levels = zone_order))
+
+# ---- 1e. Sonde (water quality sensor) data ----
+# The sonde time column is called timestamp, so it is renamed to datetime
+sonde <- read_csv(here::here("data/workshop2/estuary_sonde_data.csv")) |>
+  rename(datetime = "timestamp")   # the other columns already have the right names
+
+cat("Turbidity values of -999 found:", sum(sonde$turbidity == -999, na.rm = TRUE), "\n")
+
+sonde <- sonde |>
+  mutate(
+    site = tidy_text(site),                                  # same site format as the other tables
+    datetime = parse_any_datetime(datetime),                 # messy text becomes a proper date-time
+    across(where(is.numeric), \(x) na_if(x, -999))           # sensor error code -999 becomes NA
+  )
+cat("Missing turbidity values now:", sum(is.na(sonde$turbidity)), "\n")   # should be at least the number above
+cat("Date-times that failed to parse:", sum(is.na(sonde$datetime)), "\n") # should be 0
+
+# ---- 1f. Species dictionary (common name to scientific name) ----
+# The dictionary already has common_name and scientific_name, so no renaming is needed
+species_dictionary <- read_csv(here::here("data/workshop2/species_dictionary.csv")) |>
+  mutate(common_name = tidy_text(common_name),       # same species format as the catch log
+         scientific_name = str_squish(scientific_name)) |>
+  distinct(common_name, scientific_name)
