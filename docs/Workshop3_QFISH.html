@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Workshop 3 Exercise 2: Commercial Fishing Catch in Queensland, 2007 to 2025</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Workshop3_QFISH_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Workshop3_QFISH_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Workshop3_QFISH_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Workshop3_QFISH_files/libs/quarto-html/popper.min.js"></script>
+<script src="Workshop3_QFISH_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Workshop3_QFISH_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Workshop3_QFISH_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Workshop3_QFISH_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Workshop3_QFISH_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Workshop3_QFISH_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Workshop3_QFISH_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Workshop 3 Exercise 2: Commercial Fishing Catch in Queensland, 2007 to 2025</h1>
+<p class="subtitle lead">A briefing note for fisheries managers and community advisory groups</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="purpose-of-this-note" class="level2">
+<h2 class="anchored" data-anchor-id="purpose-of-this-note">Purpose of this note:</h2>
+<p>Commercial fishers in Queensland report what they catch in logbooks, and Fisheries Queensland publishes summaries of these logbooks. This note asks one management question:</p>
+<p><strong>How has the retained commercial catch of the five biggest species groups changed since 2007, and does the change differ between the East Coast and the Gulf of Carpentaria?</strong></p>
+</section>
+<section id="where-the-data-came-from" class="level2">
+<h2 class="anchored" data-anchor-id="where-the-data-came-from">Where the data came from:</h2>
+<p>I used the dataset <em>Commercial Fishing Annual Species Summary Data</em> from the Fisheries Queensland pages on the Queensland Government Open Data Portal. The portal replaced the older QFish download tables for this kind of summary data. I downloaded the CSV file and saved it unchanged as `data/workshop 3/qfish_commercial_species_raw.csv`. I also read the Fisheries Queensland metadata document that comes with the data, and I used it to understand the columns and limits below. The file has one row for each combination of fishery, region, year and species. The columns I used are <code>YearType</code>, <code>Fishery</code>, <code>Region</code>, <code>Year</code>, <code>SpeciesCommonName</code> and <code>Catch_T</code> (retained catch in tonnes).</p>
+<p><strong>Data Credit:</strong> Fisheries Queensland, Commercial Fishing Annual Species Summary Data, Queensland Government Open Data Portal. © The State of Queensland (Department of Primary Industries) 2025, licensed under Creative Commons Attribution Non-Commercial No Derivatives (CC BY-NC-ND) 4.0.</p>
+</section>
+<section id="wrangling-steps" class="level2">
+<h2 class="anchored" data-anchor-id="wrangling-steps">Wrangling Steps:</h2>
+<ol type="1">
+<li><strong>Read every column as text</strong> so that R does not guess a wrong type. The <code>Year</code> column holds both numbers (such as 2007) and text (such as 2026-2027), so it has to be text first.</li>
+<li><strong>Check what is in the file</strong> before trusting any totals (the first table below).</li>
+<li><strong>Keep only calendar-year rows.</strong> The file holds every number twice, once as calendar year and once as financial year. Adding both would double the catch.</li>
+<li><strong>Remove the region called QLD.</strong> It is the total of the East Coast and the Gulf of Carpentaria, so keeping it would count every tonne twice.</li>
+<li><strong>Remove “All Other Species”</strong> and rows without a catch weight.</li>
+<li><strong>Make a species group</strong> from the common name by taking the word before the dash. For example, “Prawn - banana” and “Prawn - tiger” both become “Prawn”.</li>
+<li><strong>Leave out the latest, unfinished year</strong> by keeping years up to <code>last_full_year</code>.</li>
+<li><strong>Add up the catch</strong> in tonnes for each region, species group and year, and keep the five groups with the highest total catch.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The last calendar year that is complete in the file</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>last_full_year <span class="ot">&lt;-</span> <span class="dv">2025</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the raw CSV file.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># here::here() builds the file path from the project folder</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>qfish_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data/workshop 3/qfish_commercial_species_raw.csv"</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>())</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="co"># col_types = cols(.default = col_character()) reads EVERY column as text.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># This stops R from guessing wrong, because the Year column mixes numbers</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># (2007) and text ("2026-2027"). We change the types ourselves later.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="check-what-is-in-the-raw-file" class="level3">
+<h3 class="anchored" data-anchor-id="check-what-is-in-the-raw-file">Check what is in the raw file:</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count the rows for each combination of summary type, year type and region.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This shows that the file repeats the same catch as Calendar and Financial years,and that QLD is a separate total next to the two real regions.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>qfish_raw <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(SummaryType, YearType, Region, <span class="at">name =</span> <span class="st">"rows"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Number of rows for each summary type, year type and region in the raw file. Calendar and Financial rows repeat the same catch, and QLD is the total of the other regions."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Number of rows for each summary type, year type and region in the raw file. Calendar and Financial rows repeat the same catch, and QLD is the total of the other regions.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">SummaryType</th>
+<th style="text-align: left;">YearType</th>
+<th style="text-align: left;">Region</th>
+<th style="text-align: right;">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Calendar</td>
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: right;">5341</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Calendar</td>
+<td style="text-align: left;">GOC</td>
+<td style="text-align: right;">566</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Calendar</td>
+<td style="text-align: left;">QLD</td>
+<td style="text-align: right;">4613</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Financial</td>
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: right;">5476</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Financial</td>
+<td style="text-align: left;">GOC</td>
+<td style="text-align: right;">587</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Species</td>
+<td style="text-align: left;">Financial</td>
+<td style="text-align: left;">QLD</td>
+<td style="text-align: right;">4730</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="clean-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="clean-the-data">Clean the data</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>catch <span class="ot">&lt;-</span> qfish_raw <span class="sc">|&gt;</span>  </span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(str_to_lower) <span class="sc">|&gt;</span> <span class="co"># Make all column names lower case so they are easy to type (Region -&gt; region)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">species =</span> speciescommonname) <span class="sc">|&gt;</span> <span class="co"># Give the species column a shorter name</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Keep only the rows we want. Each condition removes double counting or unwanted rows.</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(yeartype <span class="sc">==</span> <span class="st">"Calendar"</span>,                        <span class="co"># keep one copy of each number</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>         summarytype <span class="sc">==</span> <span class="st">"Species"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">str_to_upper</span>(region) <span class="sc">!=</span> <span class="st">"QLD"</span>,                 <span class="co"># QLD is a total of the other regions</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>         species <span class="sc">!=</span> <span class="st">"All Other Species"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Change text into numbers so we can do maths and sort by year</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">as.integer</span>(year),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">catch_t =</span> <span class="fu">as.numeric</span>(catch_t),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Write the region names in full so the plot labels are clear</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="fu">case_when</span>(</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(<span class="fu">str_to_lower</span>(region), <span class="st">"gulf|goc"</span>) <span class="sc">~</span> <span class="st">"Gulf of Carpentaria"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_detect</span>(<span class="fu">str_to_lower</span>(region), <span class="st">"east"</span>)     <span class="sc">~</span> <span class="st">"East Coast"</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> region),</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">species_group =</span> <span class="fu">str_squish</span>(<span class="fu">str_extract</span>(species, <span class="st">"^[^-]+"</span>))   <span class="co"># word before the dash</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> <span class="co"># Make a species group: take the word before the dash. "Prawn - banana" becomes "Prawn". str_squish() removes extra spaces.</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove rows where the year or the catch weight is missing</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(catch_t), <span class="sc">!</span><span class="fu">is.na</span>(year)) <span class="sc">|&gt;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only the columns we need for the analysis</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(fishery, region, year, species, species_group, catch_t)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="check-2-does-the-cleaned-table-look-right" class="level3">
+<h3 class="anchored" data-anchor-id="check-2-does-the-cleaned-table-look-right">Check 2: Does the cleaned table look right?</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One-row summary: the first and last year, the regions and the fisheries that are left.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">#We expect 2007 as the first year and only two regions.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>catch <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_year =</span> <span class="fu">min</span>(year), <span class="at">last_year =</span> <span class="fu">max</span>(year),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">regions =</span> <span class="fu">paste</span>(<span class="fu">sort</span>(<span class="fu">unique</span>(region)), <span class="at">collapse =</span> <span class="st">", "</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">fisheries =</span> <span class="fu">paste</span>(<span class="fu">sort</span>(<span class="fu">unique</span>(fishery)), <span class="at">collapse =</span> <span class="st">", "</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Years, regions and fisheries left after cleaning."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Years, regions and fisheries left after cleaning.</caption>
+<colgroup>
+<col style="width: 7%">
+<col style="width: 6%">
+<col style="width: 22%">
+<col style="width: 63%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">first_year</th>
+<th style="text-align: right;">last_year</th>
+<th style="text-align: left;">regions</th>
+<th style="text-align: left;">fisheries</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2007</td>
+<td style="text-align: right;">2026</td>
+<td style="text-align: left;">East Coast, Gulf of Carpentaria</td>
+<td style="text-align: left;">Beam Trawl, Crab, GOC Finfish Trawl, Line, Net, Otter Trawl, Trawl Finfish (Stout Whiting)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Show 15 examples of species names with the group each one was given.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This lets a reader see that the grouping rule works.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>catch <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(species_group, species) <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">15</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Examples of species names and the group each one was given."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Examples of species names and the group each one was given.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">species_group</th>
+<th style="text-align: left;">species</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - banana</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - bay</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - coral</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - endeavour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - greasy</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - school</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - tiger</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Squid</td>
+<td style="text-align: left;">Squid - unspecified</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Crab</td>
+<td style="text-align: left;">Crab - blue swimmer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cuttlefish</td>
+<td style="text-align: left;">Cuttlefish</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bugs</td>
+<td style="text-align: left;">Bugs - Balmain</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bugs</td>
+<td style="text-align: left;">Bugs - moreton bay</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - eastern king</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: left;">Prawn - red spot king</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bream</td>
+<td style="text-align: left;">Bream - unspecified</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="aggregation" class="level2">
+<h2 class="anchored" data-anchor-id="aggregation">Aggregation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Total retained catch in tonnes for each region, species group and year (Add up the catch (tonnes) for each region, species group and year.We only add catch weight. Days and licences are NOT added, because the metadata says these measures must not be summed)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>catch_by_group <span class="ot">&lt;-</span> catch <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">&lt;=</span> last_full_year) <span class="sc">|&gt;</span>  <span class="co"># leave out the unfinished latest year</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(region, species_group, year) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">catch_t =</span> <span class="fu">sum</span>(catch_t), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># The five species groups with the largest catch over the whole period</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>top_groups <span class="ot">&lt;-</span> catch_by_group <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species_group) <span class="sc">|&gt;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_t =</span> <span class="fu">sum</span>(catch_t)) <span class="sc">|&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(total_t, <span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span> <span class="co"># the five biggest totals</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(species_group) <span class="co"># take out just the names</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only those five groups for the plot.</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># factor(levels = top_groups) puts the legend in order from biggest to smallest.</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> catch_by_group <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(species_group <span class="sc">%in%</span> top_groups) <span class="sc">|&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">species_group =</span> <span class="fu">factor</span>(species_group, <span class="at">levels =</span> top_groups))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare the start and the end of the record.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Averages over three years are steadier than a single year.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>early_years  <span class="ot">&lt;-</span> <span class="dv">2007</span><span class="sc">:</span><span class="dv">2009</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>recent_years <span class="ot">&lt;-</span> (last_full_year <span class="sc">-</span> <span class="dv">2</span>)<span class="sc">:</span>last_full_year   <span class="co"># the last three full years</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>change_table <span class="ot">&lt;-</span> plot_data <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Label each year as "early" or "recent". Years in the middle become NA and are dropped.</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">case_when</span>(year <span class="sc">%in%</span> early_years  <span class="sc">~</span> <span class="st">"early"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                            year <span class="sc">%in%</span> recent_years <span class="sc">~</span> <span class="st">"recent"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(period)) <span class="sc">|&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Average yearly catch in each period</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(region, species_group, period) <span class="sc">|&gt;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_t =</span> <span class="fu">mean</span>(catch_t), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Put early and recent side by side in two columns</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> period, <span class="at">values_from =</span> mean_t) <span class="sc">|&gt;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Percent change = (recent - early) / early * 100</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">change_percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (recent <span class="sc">-</span> early) <span class="sc">/</span> early))</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the table with clear column names</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>change_table <span class="sc">|&gt;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(early, recent), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Region"</span>, <span class="st">"Species group"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">paste0</span>(<span class="st">"Average yearly catch, "</span>, <span class="fu">min</span>(early_years), <span class="st">"-"</span>, <span class="fu">max</span>(early_years), <span class="st">" (tonnes)"</span>),</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">paste0</span>(<span class="st">"Average yearly catch, "</span>, <span class="fu">min</span>(recent_years), <span class="st">"-"</span>, <span class="fu">max</span>(recent_years), <span class="st">" (tonnes)"</span>),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Change (%)"</span>),</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Average yearly retained catch at the start and at the end of the record for the five largest species groups."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Average yearly retained catch at the start and at the end of the record for the five largest species groups.</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 11%">
+<col style="width: 32%">
+<col style="width: 32%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Region</th>
+<th style="text-align: left;">Species group</th>
+<th style="text-align: right;">Average yearly catch, 2007-2009 (tonnes)</th>
+<th style="text-align: right;">Average yearly catch, 2023-2025 (tonnes)</th>
+<th style="text-align: right;">Change (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: left;">Prawn</td>
+<td style="text-align: right;">5672.4</td>
+<td style="text-align: right;">4525.9</td>
+<td style="text-align: right;">-20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: left;">Crab</td>
+<td style="text-align: right;">3068.4</td>
+<td style="text-align: right;">1396.1</td>
+<td style="text-align: right;">-55</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: left;">Scallop</td>
+<td style="text-align: right;">4068.6</td>
+<td style="text-align: right;">115.6</td>
+<td style="text-align: right;">-97</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: left;">Mackerel</td>
+<td style="text-align: right;">888.3</td>
+<td style="text-align: right;">268.8</td>
+<td style="text-align: right;">-70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">East Coast</td>
+<td style="text-align: left;">Mullet</td>
+<td style="text-align: right;">1792.4</td>
+<td style="text-align: right;">955.9</td>
+<td style="text-align: right;">-47</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gulf of Carpentaria</td>
+<td style="text-align: left;">Crab</td>
+<td style="text-align: right;">162.8</td>
+<td style="text-align: right;">77.8</td>
+<td style="text-align: right;">-52</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gulf of Carpentaria</td>
+<td style="text-align: left;">Mackerel</td>
+<td style="text-align: right;">863.4</td>
+<td style="text-align: right;">750.5</td>
+<td style="text-align: right;">-13</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gulf of Carpentaria</td>
+<td style="text-align: left;">Mullet</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">-85</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="plot" class="level2">
+<h2 class="anchored" data-anchor-id="plot">Plot</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A custom ggplot theme. Writing it as a function means we can reuse the same</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># look for every plot with one short line: theme_qfish()</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>theme_qfish <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span>                      <span class="co"># start from a clean, light theme</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>),      <span class="co"># bold title</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">plot.subtitle =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"grey30"</span>),          <span class="co"># grey subtitle</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">11</span>),      <span class="co"># bold panel names</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),                 <span class="co"># bold axis names</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),                       <span class="co"># remove the faint extra grid lines</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">legend.position =</span> <span class="st">"bottom"</span>,                               <span class="co"># legend under the plot</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">legend.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Build the plot in layers, joined with +</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> catch_t, <span class="at">colour =</span> species_group)) <span class="sc">+</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span>                       <span class="co"># one line for each species group</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span>                           <span class="co"># a point for each year</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> region, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span>        <span class="co"># one panel per region, each with its own y-axis</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_viridis_d</span>(<span class="at">name =</span> <span class="st">"Species group"</span>, <span class="at">end =</span> <span class="fl">0.9</span>) <span class="sc">+</span>   <span class="co"># colour-blind safe colours</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2007</span>, last_full_year, <span class="at">by =</span> <span class="dv">3</span>)) <span class="sc">+</span>   <span class="co"># a label every 3 years</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_limits</span>(<span class="at">y =</span> <span class="dv">0</span>) <span class="sc">+</span>                           <span class="co"># start the y-axis at zero</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Retained commercial catch of the five largest species groups"</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Queensland, by region and calendar year"</span>,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Calendar year"</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Retained catch (tonnes)"</span>) <span class="sc">+</span>            <span class="co"># full names for every axis</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_qfish</span>()                                    <span class="co"># our custom theme</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-catch" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-catch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Workshop3_QFISH_files/figure-html/fig-catch-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-catch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Retained commercial catch (tonnes) of the five largest species groups in Queensland from 2007 to 2025, shown separately for the East Coast (left) and the Gulf of Carpentaria (right). Each line is one species group (the first word of the common name, for example all prawn species together) and each point is the total weight retained in one calendar year across all commercial fisheries. The two panels have different vertical scales because catches differ greatly between regions. Years with fewer than five licences are hidden by Fisheries Queensland, so gaps in a line are not zero catch. The unfinished latest year is not shown. Data: Fisheries Queensland, Commercial Fishing Annual Species Summary Data (CC BY-NC-ND 4.0).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="key-results" class="level2">
+<h2 class="anchored" data-anchor-id="key-results">Key Results:</h2>
+<p>Between 2007 and 2025, the five largest species groups made up 238,801 tonnes of retained catch. The largest group overall was <strong>Prawn</strong>. The biggest change between the first three years and the last three full years was for <strong>Scallop</strong> on the <strong>East Coast</strong>, where the average yearly catch changed by <strong>-97%</strong> (from 4068.6 to 115.6 tonnes). The figure above lists every group and region, so readers can see whether the two regions moved in the same direction. On the East Coast, almost every group went down. Prawn peaked around 2009 at about 7,000 tonnes and fell to about 4,300 by 2025. While, scallop collapsed to almost nothing. In the Gulf of Carpentaria, Mackarel is the main group seen.It rose to a large peak of about 1,600 tonnes in 2022, then fell sharply to about 450 in 2025. Crab is small and slowly declining, and mullet is close to zero. Moreover, the two regions <strong>do not</strong> move together.</p>
+</section>
+<section id="what-this-means-for-managers" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-means-for-managers">What this means for managers:</h2>
+<ul>
+<li><strong>Look at the regions separately.</strong> The East Coast and the Gulf of Carpentaria have very different catch sizes and may follow different trends, so a state-wide total can hide a decline in one region.</li>
+<li><strong>Treat gaps carefully.</strong> A gap in a line may come from the Five Boat Rule and not from zero catch.</li>
+<li><strong>Watch the groups that fell.</strong> A fall in catch can mean fewer fish, but it can also mean fewer boats, new rules or changed markets. The next step is to compare catch with effort (days fished), but days must be compared for the same fishery and not added together.</li>
+</ul>
+</section>
+<section id="limits-of-this-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="limits-of-this-analysis">Limits of this analysis:</h2>
+<ul>
+<li>Catch is <strong>retained weight reported by fishers</strong>. It is not the number of fish in the sea, because catch also depends on effort, prices, weather and rules.</li>
+<li>A <strong>species group is the first word of the common name</strong>, so it can mix species with different biology (for example all prawn species together).</li>
+<li>The data show only <strong>retained</strong> fish and do not show discards.</li>
+<li>Adding catch across fisheries gives a total for the group, but it hides which fishery (net, line, trawl) caught the fish.</li>
+</ul>
+</section>
+<section id="limits-of-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="limits-of-the-data">Limits of the data:</h2>
+<p>The metadata document gives these limits, which matter for how the results should be read: - Most logbook data starts on 1 January 2007, and the <strong>current year is likely to be incomplete</strong> - To protect fishers, the <strong>Five Boat Rule</strong> is applied. Rows with fewer than five licenses are hidden. A missing row therefore does not mean zero catch. - Days with fishing but no catch are not in the tables. - <strong>Effort measures</strong> (days fished and licence counts) must not be added together. I therefore only add up catch weight</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

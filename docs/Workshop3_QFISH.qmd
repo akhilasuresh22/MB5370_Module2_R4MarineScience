@@ -1,0 +1,261 @@
+---
+title: "Workshop 3 - Exercise 2: Commercial Fishing Catch in Queensland, 2007 to 2025"
+subtitle: "A briefing note for fisheries managers and community advisory groups"
+format: html
+editor: visual
+---
+
+## Purpose of this note:
+
+Commercial fishers in Queensland report what they catch in logbooks, and Fisheries Queensland publishes summaries of these logbooks. This note asks one management question:
+
+**How has the retained commercial catch of the five biggest species groups changed since 2007, and does the change differ between the East Coast and the Gulf of Carpentaria?**
+
+## Where the data came from:
+
+I used the dataset *Commercial Fishing Annual Species Summary Data* from the Fisheries Queensland pages on the Queensland Government Open Data Portal. The portal replaced the older QFish download tables for this kind of summary data. I downloaded the CSV file and saved it unchanged as \`data/workshop 3/qfish_commercial_species_raw.csv\`. I also read the Fisheries Queensland metadata document that comes with the data, and I used it to understand the columns and limits below.
+The file has one row for each combination of fishery, region, year and species. The columns I used are `YearType`, `Fishery`, `Region`, `Year`, `SpeciesCommonName` and `Catch_T` (retained catch in tonnes).
+
+**Data Credit:** Fisheries Queensland, Commercial Fishing Annual Species Summary Data, Queensland Government Open Data Portal. © The State of Queensland (Department of Primary Industries) 2025, licensed under Creative Commons Attribution Non-Commercial No Derivatives (CC BY-NC-ND) 4.0.
+
+## Wrangling Steps:
+
+1. **Read every column as text** so that R does not guess a wrong type. The `Year` column holds both numbers (such as 2007) and text (such as 2026-2027), so it has to be text first.
+2. **Check what is in the file** before trusting any totals (the first table below).
+3. **Keep only calendar-year rows.** The file holds every number twice, once as calendar year and once as financial year. Adding both would double the catch.
+4. **Remove the region called QLD.** It is the total of the East Coast and the Gulf of Carpentaria, so keeping it would count every tonne twice.
+5. **Remove "All Other Species"** and rows without a catch weight.
+6. **Make a species group** from the common name by taking the word before the dash. For example, "Prawn - banana" and "Prawn - tiger" both become "Prawn".
+7. **Leave out the latest, unfinished year** by keeping years up to `last_full_year`.
+8. **Add up the catch** in tonnes for each region, species group and year, and keep the five groups with the highest total catch.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+library(tidyverse)
+# The last calendar year that is complete in the file
+last_full_year <- 2025
+
+# Read the raw CSV file.
+# here::here() builds the file path from the project folder
+qfish_raw <- read_csv(
+  here::here("data/workshop 3/qfish_commercial_species_raw.csv"),
+  col_types = cols(.default = col_character())
+) # col_types = cols(.default = col_character()) reads EVERY column as text.
+# This stops R from guessing wrong, because the Year column mixes numbers
+# (2007) and text ("2026-2027"). We change the types ourselves later.
+```
+
+
+### Check what is in the raw file:
+```{r}
+#| label: check-raw
+
+# Count the rows for each combination of summary type, year type and region.
+# This shows that the file repeats the same catch as Calendar and Financial years,and that QLD is a separate total next to the two real regions.
+
+qfish_raw |>
+  count(SummaryType, YearType, Region, name = "rows") |>
+  knitr::kable(caption = "Number of rows for each summary type, year type and region in the raw file. Calendar and Financial rows repeat the same catch, and QLD is the total of the other regions.")
+```
+
+### Clean the data
+```{r}
+#| label: clean
+catch <- qfish_raw |>  
+  rename_with(str_to_lower) |> # Make all column names lower case so they are easy to type (Region -> region)
+  rename(species = speciescommonname) |> # Give the species column a shorter name
+  # Keep only the rows we want. Each condition removes double counting or unwanted rows.
+  filter(yeartype == "Calendar",                        # keep one copy of each number
+         summarytype == "Species",
+         str_to_upper(region) != "QLD",                 # QLD is a total of the other regions
+         species != "All Other Species") |>
+  
+# Change text into numbers so we can do maths and sort by year
+  mutate(
+    year = as.integer(year),
+    catch_t = as.numeric(catch_t),
+# Write the region names in full so the plot labels are clear
+    region = case_when(
+      str_detect(str_to_lower(region), "gulf|goc") ~ "Gulf of Carpentaria",
+      str_detect(str_to_lower(region), "east")     ~ "East Coast",
+      TRUE ~ region),
+    species_group = str_squish(str_extract(species, "^[^-]+"))   # word before the dash
+  ) |> # Make a species group: take the word before the dash. "Prawn - banana" becomes "Prawn". str_squish() removes extra spaces.
+  
+# Remove rows where the year or the catch weight is missing
+  filter(!is.na(catch_t), !is.na(year)) |>
+# Keep only the columns we need for the analysis
+  select(fishery, region, year, species, species_group, catch_t)
+```
+
+### Check 2: Does the cleaned table look right?
+
+```{r}
+#| label: check-clean
+# One-row summary: the first and last year, the regions and the fisheries that are left.
+#We expect 2007 as the first year and only two regions.
+catch |>
+  summarise(first_year = min(year), last_year = max(year),
+            regions = paste(sort(unique(region)), collapse = ", "),
+            fisheries = paste(sort(unique(fishery)), collapse = ", ")) |>
+  knitr::kable(caption = "Years, regions and fisheries left after cleaning.")
+```
+
+
+```{r}
+#| label: check-groups
+#Show 15 examples of species names with the group each one was given.
+# This lets a reader see that the grouping rule works.
+catch |>
+  distinct(species_group, species) |>
+  slice_head(n = 15) |>
+  knitr::kable(caption = "Examples of species names and the group each one was given.")
+```
+
+## Aggregation
+
+```{r}
+#| label: aggregate
+
+# Total retained catch in tonnes for each region, species group and year (Add up the catch (tonnes) for each region, species group and year.We only add catch weight. Days and licences are NOT added, because the metadata says these measures must not be summed)
+
+catch_by_group <- catch |>
+  filter(year <= last_full_year) |>  # leave out the unfinished latest year
+  group_by(region, species_group, year) |>
+  summarise(catch_t = sum(catch_t), .groups = "drop")
+
+# The five species groups with the largest catch over the whole period
+top_groups <- catch_by_group |>
+  group_by(species_group) |>
+  summarise(total_t = sum(catch_t)) |>
+  slice_max(total_t, n = 5) |> # the five biggest totals
+  pull(species_group) # take out just the names
+
+# Keep only those five groups for the plot.
+# factor(levels = top_groups) puts the legend in order from biggest to smallest.
+plot_data <- catch_by_group |>
+  filter(species_group %in% top_groups) |>
+  mutate(species_group = factor(species_group, levels = top_groups))
+```
+
+```{r}
+#| label: change-table
+
+# Compare the start and the end of the record.
+# Averages over three years are steadier than a single year.
+early_years  <- 2007:2009
+recent_years <- (last_full_year - 2):last_full_year   # the last three full years
+
+change_table <- plot_data |>
+  # Label each year as "early" or "recent". Years in the middle become NA and are dropped.
+  mutate(period = case_when(year %in% early_years  ~ "early",
+                            year %in% recent_years ~ "recent")) |>
+  filter(!is.na(period)) |>
+  # Average yearly catch in each period
+  group_by(region, species_group, period) |>
+  summarise(mean_t = mean(catch_t), .groups = "drop") |>
+  # Put early and recent side by side in two columns
+  pivot_wider(names_from = period, values_from = mean_t) |>
+  # Percent change = (recent - early) / early * 100
+  mutate(change_percent = round(100 * (recent - early) / early))
+
+# Show the table with clear column names
+change_table |>
+  mutate(across(c(early, recent), ~ round(.x, 1))) |>
+  knitr::kable(
+    col.names = c("Region", "Species group",
+                  paste0("Average yearly catch, ", min(early_years), "-", max(early_years), " (tonnes)"),
+                  paste0("Average yearly catch, ", min(recent_years), "-", max(recent_years), " (tonnes)"),
+                  "Change (%)"),
+    caption = "Average yearly retained catch at the start and at the end of the record for the five largest species groups.")
+```
+
+## Plot
+
+```{r}
+#| label: theme
+
+# A custom ggplot theme. Writing it as a function means we can reuse the same
+# look for every plot with one short line: theme_qfish()
+theme_qfish <- function() {
+  theme_minimal(base_size = 12) +                      # start from a clean, light theme
+    theme(
+      plot.title = element_text(face = "bold", size = 14),      # bold title
+      plot.subtitle = element_text(colour = "grey30"),          # grey subtitle
+      strip.text = element_text(face = "bold", size = 11),      # bold panel names
+      axis.title = element_text(face = "bold"),                 # bold axis names
+      panel.grid.minor = element_blank(),                       # remove the faint extra grid lines
+      legend.position = "bottom",                               # legend under the plot
+      legend.title = element_text(face = "bold")
+    )
+}
+```
+
+```{r}
+#| label: fig-catch
+#| fig-width: 10
+#| fig-height: 6
+#| fig-cap: "Retained commercial catch (tonnes) of the five largest species groups in Queensland from 2007 to 2025, shown separately for the East Coast (left) and the Gulf of Carpentaria (right). Each line is one species group (the first word of the common name, for example all prawn species together) and each point is the total weight retained in one calendar year across all commercial fisheries. The two panels have different vertical scales because catches differ greatly between regions. Years with fewer than five licences are hidden by Fisheries Queensland, so gaps in a line are not zero catch. The unfinished latest year is not shown. Data: Fisheries Queensland, Commercial Fishing Annual Species Summary Data (CC BY-NC-ND 4.0)."
+
+# Build the plot in layers, joined with +
+ggplot(plot_data, aes(x = year, y = catch_t, colour = species_group)) +
+  geom_line(linewidth = 1) +                       # one line for each species group
+  geom_point(size = 2) +                           # a point for each year
+  facet_wrap(~ region, scales = "free_y") +        # one panel per region, each with its own y-axis
+  scale_colour_viridis_d(name = "Species group", end = 0.9) +   # colour-blind safe colours
+  scale_x_continuous(breaks = seq(2007, last_full_year, by = 3)) +   # a label every 3 years
+  expand_limits(y = 0) +                           # start the y-axis at zero
+  labs(title = "Retained commercial catch of the five largest species groups",
+       subtitle = "Queensland, by region and calendar year",
+       x = "Calendar year",
+       y = "Retained catch (tonnes)") +            # full names for every axis
+  theme_qfish()                                    # our custom theme
+```
+
+## Key Results:
+
+```{r}
+#| label: findings
+#| include: false
+
+# This chunk is hidden (include: false). It works out the numbers used in the
+# next paragraph, so the text always matches the data.
+
+# The species group with the largest total catch
+biggest_group <- plot_data |> group_by(species_group) |> summarise(t = sum(catch_t)) |> slice_max(t, n = 1)
+
+# The group and region with the largest percent change (up or down)
+biggest_change <- change_table |> drop_na(change_percent) |> slice_max(abs(change_percent), n = 1)
+
+# Total catch of the five groups over all years
+total_t <- sum(plot_data$catch_t)
+```
+
+Between 2007 and `r last_full_year`, the five largest species groups made up `r format(round(total_t), big.mark = ",")` tonnes of retained catch. The largest group overall was **`r biggest_group$species_group`**. The biggest change between the first three years and the last three full years was for **`r biggest_change$species_group`** on the **`r biggest_change$region`**, where the average yearly catch changed by **`r biggest_change$change_percent`%** (from `r round(biggest_change$early, 1)` to `r round(biggest_change$recent, 1)` tonnes). The figure above lists every group and region, so readers can see whether the two regions moved in the same direction.
+On the East Coast, almost every group went down. Prawn peaked around 2009 at about 7,000 tonnes and fell to about 4,300 by 2025. While, scallop collapsed to almost nothing.
+In the Gulf of Carpentaria, Mackarel is the main group seen.It rose to a large peak of about 1,600 tonnes in 2022, then fell sharply to about 450 in 2025. Crab is small and slowly declining, and mullet is close to zero.
+Moreover, the two regions **do not** move together.
+
+
+## What this means for managers:
+
+- **Look at the regions separately.** The East Coast and the Gulf of Carpentaria have very different catch sizes and may follow different trends, so a state-wide total can hide a decline in one region.
+- **Treat gaps carefully.** A gap in a line may come from the Five Boat Rule and not from zero catch.
+- **Watch the groups that fell.** A fall in catch can mean fewer fish, but it can also mean fewer boats, new rules or changed markets. The next step is to compare catch with effort (days fished), but days must be compared for the same fishery and not added together.
+
+## Limits of this analysis:
+
+- Catch is **retained weight reported by fishers**. It is not the number of fish in the sea, because catch also depends on effort, prices, weather and rules.
+- A **species group is the first word of the common name**, so it can mix species with different biology (for example all prawn species together).
+- The data show only **retained** fish and do not show discards.
+- Adding catch across fisheries gives a total for the group, but it hides which fishery (net, line, trawl) caught the fish.
+
+## Limits of the data:
+
+The metadata document gives these limits, which matter for how the results should be read:
+- Most logbook data starts on 1 January 2007, and the **current year is likely to be incomplete**
+- To protect fishers, the **Five Boat Rule** is applied. Rows with fewer than five licenses are hidden. A missing row therefore does not mean zero catch.
+- Days with fishing but no catch are not in the tables.
+- **Effort measures** (days fished and licence counts) must not be added together. I therefore only add up catch weight
