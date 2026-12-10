@@ -5,6 +5,6 @@ This repository holds my code and reports from the three R for Marine Science wo
 ## Contents
 | Workshop | Topic | Files |
 |---|---|---|
-| Workshop 1 | Foundations of marine data science: wrangling and plotting the Palmer Penguins data | `Workshop1.qmd`, `code/Workshop1.R`, rendered HTML |
-| Workshop 2 | Estuary data rescue: cleaning, joining and summarising fish catch and water quality data | `Workshop2.qmd`, `code/Workshop2.R`, rendered HTML |
-| Workshop 3 | Reproducible reporting: rebuilding a published figure and a QFish fisheries catch report | `Workshop3_Plot.qmd`, `Workshop3_QFISH.qmd`, rendered HTML, `images/` |
+| Workshop 1 | Foundations of marine data science: wrangling and plotting the Palmer Penguins data | `Workshop1.qmd`, `code/Workshop1.R`, `Workshop1.html` |
+| Workshop 2 | Estuary data rescue: cleaning, joining and summarising fish catch and water quality data | `Workshop2.qmd`, `code/Workshop2.R`, `Workshop2.html` |
+| Workshop 3 | Reproducible reporting: rebuilding a published figure and a QFish fisheries catch report | `Workshop3_Plot.qmd`, `Workshop3_QFISH.qmd`, `Workshop3_Plot.html`, ` Workshop3_QFISH.html` |
