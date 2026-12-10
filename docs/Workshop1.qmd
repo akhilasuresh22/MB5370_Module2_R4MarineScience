@@ -16,6 +16,7 @@ penguins |>
   summarise(mean_mass_g = mean(body_mass_g, na.rm = TRUE), .groups = "drop") |>
   knitr::kable(digits = 0, caption = "Mean body mass (g) by species and island")
 ```
+
 ```{r}
 #| label: boxplot
 #| warning: false
@@ -26,6 +27,7 @@ ggplot(penguins, aes(x = species, y = body_mass_g, fill = island)) +
        x = "Species", y = "Body mass (g)", fill = "Island") +
   theme_minimal()
 ```
+
 ```{r}
 #| label: se-plot
 # Standard error = standard deviation divided by the square root of the sample size
@@ -47,4 +49,7 @@ ggplot(penguin_se, aes(x = species, y = mean_mass, colour = island)) +
        x = "Species", y = "Mean body mass (g)") +
   theme_minimal()
 ```
-## Ecological Interpretation: Gentoo penguins are much heavier than Adelie and Chinstrap penguins. The mean body mass of Gentoo penguins is around 5000 g, while Adelie and Chinstrap penguins have mean body masses around 4000 g and 3500 g, respectively. Adelie body mass is almost identical on all three islands, Chinstrap appear only on Dream and Gentoo on only Biscoe. The standard error bars shrink when we chnage from SD to SE,and it indicates that there is some variability in body mass within each species, and the differences between species are clear.
+
+**Ecological Interpretation:**
+
+Gentoo penguins are much heavier than Adelie and Chinstrap penguins. The mean body mass of Gentoo penguins is around 5000 g, while Adelie and Chinstrap penguins have mean body masses around 4000 g and 3500 g, respectively. Adelie body mass is almost identical on all three islands, Chinstrap appear only on Dream and Gentoo on only Biscoe. The standard error bars shrink when we chnage from SD to SE,and it indicates that there is some variability in body mass within each species, and the differences between species are clear.
