@@ -1,5 +1,5 @@
 ---
-title: "Workshop 3 - Exercise 2: Commercial Fishing Catch in Queensland, 2007 to 2025"
+title: "Workshop 3|Exercise 2 Report"
 subtitle: "A briefing note for fisheries managers and community advisory groups"
 format: html
 editor: visual
@@ -13,21 +13,20 @@ Commercial fishers in Queensland report what they catch in logbooks, and Fisheri
 
 ## Where the data came from:
 
-I used the dataset *Commercial Fishing Annual Species Summary Data* from the Fisheries Queensland pages on the Queensland Government Open Data Portal. The portal replaced the older QFish download tables for this kind of summary data. I downloaded the CSV file and saved it unchanged as \`data/workshop 3/qfish_commercial_species_raw.csv\`. I also read the Fisheries Queensland metadata document that comes with the data, and I used it to understand the columns and limits below.
-The file has one row for each combination of fishery, region, year and species. The columns I used are `YearType`, `Fishery`, `Region`, `Year`, `SpeciesCommonName` and `Catch_T` (retained catch in tonnes).
+I used the dataset *Commercial Fishing Annual Species Summary Data* from the Fisheries Queensland pages on the Queensland Government Open Data Portal. The portal replaced the older QFish download tables for this kind of summary data. I downloaded the CSV file and saved it unchanged as \`data/workshop 3/qfish_commercial_species_raw.csv\`. I also read the Fisheries Queensland metadata document that comes with the data, and I used it to understand the columns and limits below. The file has one row for each combination of fishery, region, year and species. The columns I used are `YearType`, `Fishery`, `Region`, `Year`, `SpeciesCommonName` and `Catch_T` (retained catch in tonnes).
 
 **Data Credit:** Fisheries Queensland, Commercial Fishing Annual Species Summary Data, Queensland Government Open Data Portal. © The State of Queensland (Department of Primary Industries) 2025, licensed under Creative Commons Attribution Non-Commercial No Derivatives (CC BY-NC-ND) 4.0.
 
 ## Wrangling Steps:
 
-1. **Read every column as text** so that R does not guess a wrong type. The `Year` column holds both numbers (such as 2007) and text (such as 2026-2027), so it has to be text first.
-2. **Check what is in the file** before trusting any totals (the first table below).
-3. **Keep only calendar-year rows.** The file holds every number twice, once as calendar year and once as financial year. Adding both would double the catch.
-4. **Remove the region called QLD.** It is the total of the East Coast and the Gulf of Carpentaria, so keeping it would count every tonne twice.
-5. **Remove "All Other Species"** and rows without a catch weight.
-6. **Make a species group** from the common name by taking the word before the dash. For example, "Prawn - banana" and "Prawn - tiger" both become "Prawn".
-7. **Leave out the latest, unfinished year** by keeping years up to `last_full_year`.
-8. **Add up the catch** in tonnes for each region, species group and year, and keep the five groups with the highest total catch.
+1.  **Read every column as text** so that R does not guess a wrong type. The `Year` column holds both numbers (such as 2007) and text (such as 2026-2027), so it has to be text first.
+2.  **Check what is in the file** before trusting any totals (the first table below).
+3.  **Keep only calendar-year rows.** The file holds every number twice, once as calendar year and once as financial year. Adding both would double the catch.
+4.  **Remove the region called QLD.** It is the total of the East Coast and the Gulf of Carpentaria, so keeping it would count every tonne twice.
+5.  **Remove "All Other Species"** and rows without a catch weight.
+6.  **Make a species group** from the common name by taking the word before the dash. For example, "Prawn - banana" and "Prawn - tiger" both become "Prawn".
+7.  **Leave out the latest, unfinished year** by keeping years up to `last_full_year`.
+8.  **Add up the catch** in tonnes for each region, species group and year, and keep the five groups with the highest total catch.
 
 ```{r}
 #| label: setup
@@ -47,8 +46,8 @@ qfish_raw <- read_csv(
 # (2007) and text ("2026-2027"). We change the types ourselves later.
 ```
 
-
 ### Check what is in the raw file:
+
 ```{r}
 #| label: check-raw
 
@@ -61,6 +60,7 @@ qfish_raw |>
 ```
 
 ### Clean the data
+
 ```{r}
 #| label: clean
 catch <- qfish_raw |>  
@@ -102,7 +102,6 @@ catch |>
             fisheries = paste(sort(unique(fishery)), collapse = ", ")) |>
   knitr::kable(caption = "Years, regions and fisheries left after cleaning.")
 ```
-
 
 ```{r}
 #| label: check-groups
@@ -233,11 +232,7 @@ biggest_change <- change_table |> drop_na(change_percent) |> slice_max(abs(chang
 total_t <- sum(plot_data$catch_t)
 ```
 
-Between 2007 and `r last_full_year`, the five largest species groups made up `r format(round(total_t), big.mark = ",")` tonnes of retained catch. The largest group overall was **`r biggest_group$species_group`**. The biggest change between the first three years and the last three full years was for **`r biggest_change$species_group`** on the **`r biggest_change$region`**, where the average yearly catch changed by **`r biggest_change$change_percent`%** (from `r round(biggest_change$early, 1)` to `r round(biggest_change$recent, 1)` tonnes). The figure above lists every group and region, so readers can see whether the two regions moved in the same direction.
-On the East Coast, almost every group went down. Prawn peaked around 2009 at about 7,000 tonnes and fell to about 4,300 by 2025. While, scallop collapsed to almost nothing.
-In the Gulf of Carpentaria, Mackarel is the main group seen.It rose to a large peak of about 1,600 tonnes in 2022, then fell sharply to about 450 in 2025. Crab is small and slowly declining, and mullet is close to zero.
-Moreover, the two regions **do not** move together.
-
+Between 2007 and `r last_full_year`, the five largest species groups made up `r format(round(total_t), big.mark = ",")` tonnes of retained catch. The largest group overall was **`r biggest_group$species_group`**. The biggest change between the first three years and the last three full years was for **`r biggest_change$species_group`** on the **`r biggest_change$region`**, where the average yearly catch changed by **`r biggest_change$change_percent`%** (from `r round(biggest_change$early, 1)` to `r round(biggest_change$recent, 1)` tonnes). The figure above lists every group and region, so readers can see whether the two regions moved in the same direction. On the East Coast, almost every group went down. Prawn peaked around 2009 at about 7,000 tonnes and fell to about 4,300 by 2025. While, scallop collapsed to almost nothing. In the Gulf of Carpentaria, Mackarel is the main group seen.It rose to a large peak of about 1,600 tonnes in 2022, then fell sharply to about 450 in 2025. Crab is small and slowly declining, and mullet is close to zero. Moreover, the two regions **do not** move together.
 
 ## What this means for managers:
 
@@ -254,8 +249,4 @@ Moreover, the two regions **do not** move together.
 
 ## Limits of the data:
 
-The metadata document gives these limits, which matter for how the results should be read:
-- Most logbook data starts on 1 January 2007, and the **current year is likely to be incomplete**
-- To protect fishers, the **Five Boat Rule** is applied. Rows with fewer than five licenses are hidden. A missing row therefore does not mean zero catch.
-- Days with fishing but no catch are not in the tables.
-- **Effort measures** (days fished and licence counts) must not be added together. I therefore only add up catch weight
+The metadata document gives these limits, which matter for how the results should be read: - Most logbook data starts on 1 January 2007, and the **current year is likely to be incomplete** - To protect fishers, the **Five Boat Rule** is applied. Rows with fewer than five licenses are hidden. A missing row therefore does not mean zero catch. - Days with fishing but no catch are not in the tables. - **Effort measures** (days fished and licence counts) must not be added together. I therefore only add up catch weight

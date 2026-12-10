@@ -1,5 +1,5 @@
 ---
-title: "Workshop 2: Estuary Data Rescue Mission"
+title: "Workshop 2 Report"
 format: html
 editor: visual
 ---
@@ -7,8 +7,8 @@ editor: visual
 ```{r}
 source(here::here("code/Workshop2_Estuary.R"))
 ```
-##Data and aims: This exercise rescues four inherited datasets from the Ross River Estuary: daily fish catch counts from a handwritten field log, site metadata with coordinates and estuary zones, 15-minute water quality readings from a sonde sensor, and a species dictionary linking common names to scientific names. The aim was to clean and join them into one reproducible master dataset, then ask how the abundance of four oredatory fish taxa changes along the salinity gradient from the upstream zone to marine zone.
 
+##Data and aims: This exercise rescues four inherited datasets from the Ross River Estuary: daily fish catch counts from a handwritten field log, site metadata with coordinates and estuary zones, 15-minute water quality readings from a sonde sensor, and a species dictionary linking common names to scientific names. The aim was to clean and join them into one reproducible master dataset, then ask how the abundance of four oredatory fish taxa changes along the salinity gradient from the upstream zone to marine zone.
 
 ##Summary table:
 
@@ -18,6 +18,7 @@ knitr::kable(summary_table, caption = "Mean, standard deviation (SD) and standar
 ```
 
 ## Abundance along the salinity gradient:
+
 ```{r}
 #| label: estuary-plot
 #| fig-width: 8

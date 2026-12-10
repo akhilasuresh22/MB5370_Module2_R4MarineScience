@@ -1,5 +1,5 @@
 ---
-title: "Workshop1.qmd"
+title: "Workshop 1 Report"
 format: html
 editor: visual
 ---

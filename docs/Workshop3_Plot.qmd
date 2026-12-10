@@ -1,5 +1,5 @@
 ---
-title: "Workshop 3 - Exercise 1: Plot Deconstruction"
+title: "Workshop 3|Exercise 1 Report"
 format: html
 editor: visual
 ---
